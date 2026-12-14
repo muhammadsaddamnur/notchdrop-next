@@ -157,3 +157,93 @@ html {
 .glow {
   box-shadow: 0 0 40px rgba(59, 130, 246, 0.3);
 }
+
+/* Christmas & New Year Holiday Theme */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--snow-opacity, 0.55);
+  }
+  90% {
+    opacity: var(--snow-opacity, 0.55);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 24px), 108vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.animate-snowfall {
+  animation: snowfall var(--snow-duration, 12s) linear infinite;
+  animation-delay: var(--snow-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-snowfall {
+    animation: none;
+    display: none;
+  }
+}
+
+.holiday-gradient-text {
+  background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 45%, #f87171 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.holiday-glow {
+  box-shadow: 0 0 48px rgba(251, 191, 36, 0.14), 0 0 80px rgba(220, 38, 38, 0.1);
+}
+
+@keyframes holiday-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes holiday-twinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(12deg);
+  }
+}
+
+@keyframes holiday-glow-pulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-holiday-shimmer {
+  animation: holiday-shimmer 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-holiday-twinkle {
+  animation: holiday-twinkle 2.8s ease-in-out infinite;
+}
+
+.animate-holiday-glow-pulse {
+  animation: holiday-glow-pulse 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-holiday-shimmer,
+  .animate-holiday-twinkle,
+  .animate-holiday-glow-pulse {
+    animation: none;
+  }
+}

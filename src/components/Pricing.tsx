@@ -1,17 +1,54 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { holidayTheme } from '@/config/holidayTheme';
 
 const payhipCheckoutUrl =
   process.env.NEXT_PUBLIC_PAYHIP_CHECKOUT_URL ?? 'https://payhip.com/b/gLYS1';
 
 const regularPricePerKey = 17;
 
-const packages = [
-  { devices: 1, price: 15, checkoutUrl: payhipCheckoutUrl },
-  { devices: 2, price: 25, checkoutUrl: process.env.NEXT_PUBLIC_PAYHIP_CHECKOUT_URL_2_DEVICES },
-  { devices: 4, price: 45, checkoutUrl: process.env.NEXT_PUBLIC_PAYHIP_CHECKOUT_URL_4_DEVICES },
+const basePackages = [
+  { devices: 1, standardPrice: 15, checkoutUrl: payhipCheckoutUrl },
+  { devices: 2, standardPrice: 25, checkoutUrl: process.env.NEXT_PUBLIC_PAYHIP_CHECKOUT_URL_2_DEVICES },
+  { devices: 4, standardPrice: 45, checkoutUrl: process.env.NEXT_PUBLIC_PAYHIP_CHECKOUT_URL_4_DEVICES },
 ];
+
+const packages = basePackages.map((pkg) => {
+  if (!holidayTheme.enabled) {
+    return { ...pkg, price: pkg.standardPrice };
+  }
+  const override = holidayTheme.packagePriceOverrides?.find((item) => item.devices === pkg.devices);
+  const holidayPrice = override
+    ? override.price
+    : Number((pkg.standardPrice * (1 - holidayTheme.discountPercent / 100)).toFixed(2));
+  return { ...pkg, price: holidayPrice };
+});
+
+function formatPrice(amount: number) {
+  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+}
+
+function SantaHatIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 24"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* Red hat body */}
+      <path
+        d="M5 17C6 9 13 3 23 4C21 7 22 10 25 12L23 17H5Z"
+        fill="#dc2626"
+      />
+      {/* White pom-pom */}
+      <circle cx="25.5" cy="8.5" r="3" fill="#ffffff" />
+      {/* White fur trim */}
+      <rect x="3" y="15.5" width="21" height="4.5" rx="2.25" fill="#ffffff" />
+    </svg>
+  );
+}
 
 const plans = [
   {
@@ -82,13 +119,23 @@ export default function Pricing() {
       <div className="max-w-4xl mx-auto">
         {/* Section Header */}
         <div className="text-center mb-16">
+          {holidayTheme.enabled && (
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-gradient-to-r from-red-500/15 via-amber-500/15 to-emerald-500/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-amber-200">
+              <span aria-hidden="true">🎄</span>
+              <span>{holidayTheme.badgeText}</span>
+            </div>
+          )}
           <h2 className="text-3xl md:text-5xl font-bold mb-4">
             Simple pricing,
             <br />
-            <span className="gradient-text">no subscriptions.</span>
+            <span className={holidayTheme.enabled ? 'holiday-gradient-text' : 'gradient-text'}>
+              no subscriptions.
+            </span>
           </h2>
           <p className="text-lg text-[var(--muted)] max-w-xl mx-auto">
-            Pay once, use forever. No recurring fees, no hidden costs.
+            {holidayTheme.enabled
+              ? holidayTheme.bannerSubtitle
+              : 'Pay once, use forever. No recurring fees, no hidden costs.'}
           </p>
         </div>
 
@@ -99,32 +146,52 @@ export default function Pricing() {
               key={plan.name}
               className={`relative p-8 rounded-2xl border transition-all duration-500 opacity-0 ${isVisible ? 'animate-fade-in' : ''
                 } ${plan.highlighted
-                  ? 'bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-500/30'
+                  ? holidayTheme.enabled
+                    ? 'bg-gradient-to-br from-red-500/10 via-amber-500/10 to-emerald-500/10 border-amber-400/35 holiday-glow'
+                    : 'bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-500/30'
                   : 'bg-[var(--card-bg)] border-[var(--card-border)]'
                 }`}
               style={{ animationDelay: `${index * 0.2}s` }}
             >
               {plan.highlighted && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="px-4 py-1 text-xs font-medium bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-full">
-                    Most Popular
+                  <span
+                    className={`px-4 py-1 text-xs font-medium text-white rounded-full whitespace-nowrap ${
+                      holidayTheme.enabled
+                        ? 'bg-gradient-to-r from-red-600 via-amber-500 to-emerald-600 shadow-lg'
+                        : 'bg-gradient-to-r from-blue-500 to-purple-500'
+                    }`}
+                  >
+                    {holidayTheme.enabled ? `🎄 Extra ${holidayTheme.discountPercent}% OFF · Holiday Sale` : 'Most Popular'}
                   </span>
                 </div>
               )}
 
               <div className="mb-6">
                 <h3 className="text-xl font-semibold mb-2">{plan.name}</h3>
-                <div className="flex items-baseline gap-2">
+                <div className="flex items-baseline gap-2.5">
                   {plan.highlighted && (
                     <span className="text-lg text-[var(--muted)] line-through">
-                      ${selectedPackage.devices * regularPricePerKey}
+                      {holidayTheme.enabled
+                        ? formatPrice(selectedPackage.standardPrice)
+                        : `$${selectedPackage.devices * regularPricePerKey}`}
                     </span>
                   )}
-                  <span className="text-4xl font-bold">{plan.highlighted ? `$${selectedPackage.price}` : plan.price}</span>
+                  <span className="relative inline-block text-4xl font-bold">
+                    {plan.highlighted && holidayTheme.enabled && (
+                      <SantaHatIcon className="pointer-events-none absolute -top-6 -right-4 w-10 h-7 rotate-12 drop-shadow" />
+                    )}
+                    {plan.highlighted ? formatPrice(selectedPackage.price) : plan.price}
+                  </span>
                   {plan.period && (
                     <span className="text-[var(--muted)]">{plan.period}</span>
                   )}
                 </div>
+                {plan.highlighted && holidayTheme.enabled && (
+                  <p className="mt-2 text-xs font-medium text-emerald-400">
+                    Save {formatPrice(selectedPackage.devices * regularPricePerKey - selectedPackage.price)} total from ${selectedPackage.devices * regularPricePerKey} regular price
+                  </p>
+                )}
                 <p className="text-sm text-[var(--muted)] mt-2">
                   {plan.description}
                 </p>
@@ -136,12 +203,20 @@ export default function Pricing() {
                   <div className="space-y-2">
                     {packages.map((bundle) => {
                       const isSelected = selectedPackage.devices === bundle.devices;
-                      const savings = bundle.devices * regularPricePerKey - bundle.price;
+                      const regularTotal = bundle.devices * regularPricePerKey;
+                      const savings = regularTotal - bundle.price;
+                      const actualDiscountPercent = Math.round((savings / regularTotal) * 100);
 
                       return (
                         <label
                           key={bundle.devices}
-                          className={`flex min-h-20 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors focus-within:ring-2 focus-within:ring-blue-400 focus-within:ring-offset-2 focus-within:ring-offset-[#101018] ${isSelected ? 'border-blue-400 bg-blue-500/10' : 'border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]'}`}
+                          className={`flex min-h-20 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors focus-within:ring-2 focus-within:ring-blue-400 focus-within:ring-offset-2 focus-within:ring-offset-[#101018] ${
+                            isSelected
+                              ? holidayTheme.enabled
+                                ? 'border-amber-400 bg-amber-500/10'
+                                : 'border-blue-400 bg-blue-500/10'
+                              : 'border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]'
+                          }`}
                         >
                           <input
                             type="radio"
@@ -151,23 +226,56 @@ export default function Pricing() {
                             onChange={() => setSelectedPackage(bundle)}
                             className="sr-only"
                           />
-                          <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-blue-400 bg-blue-400' : 'border-white/30'}`}>
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                              isSelected
+                                ? holidayTheme.enabled
+                                  ? 'border-amber-400 bg-amber-400'
+                                  : 'border-blue-400 bg-blue-400'
+                                : 'border-white/30'
+                            }`}
+                          >
                             {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-white">
-                              {bundle.devices} {bundle.devices === 1 ? 'Mac' : 'Macs'}
+                            <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
+                              <span>{bundle.devices} {bundle.devices === 1 ? 'Mac' : 'Macs'}</span>
+                              {holidayTheme.enabled && bundle.devices === 2 && (
+                                <span className="rounded-full bg-amber-400/15 border border-amber-400/30 px-2 py-0.5 text-[10px] font-medium text-amber-200">
+                                  Best Value
+                                </span>
+                              )}
+                              {holidayTheme.enabled && bundle.devices === 4 && (
+                                <span className="rounded-full bg-emerald-400/15 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                                  {actualDiscountPercent}% Total OFF
+                                </span>
+                              )}
                             </span>
                             <span className="mt-1 block text-xs text-[var(--muted)]">
                               {bundle.devices === 1 ? 'Just for you' : `$${(bundle.price / bundle.devices).toFixed(2)} per Mac`}
+                              {holidayTheme.enabled ? ` · Value $${regularTotal}` : ''}
                             </span>
                           </span>
                           <span className="shrink-0 text-right">
                             <span className="flex items-baseline justify-end gap-2">
-                              <span className="text-xs text-[var(--muted)] line-through">${bundle.devices * regularPricePerKey}</span>
-                              <span className="text-lg font-semibold tabular-nums text-white">${bundle.price}</span>
+                              <span className="text-xs text-[var(--muted)] line-through">
+                                {holidayTheme.enabled
+                                  ? formatPrice(bundle.standardPrice)
+                                  : `$${regularTotal}`}
+                              </span>
+                              <span className="relative inline-block text-lg font-semibold tabular-nums text-white">
+                                {holidayTheme.enabled && (
+                                  <SantaHatIcon className="pointer-events-none absolute -top-4 -right-2.5 w-7 h-5 rotate-12 drop-shadow" />
+                                )}
+                                {formatPrice(bundle.price)}
+                              </span>
                             </span>
-                            <span className="mt-0.5 block text-xs text-emerald-400">Save ${savings}</span>
+                            <span className="mt-0.5 block text-xs text-emerald-400">
+                              {holidayTheme.enabled
+                                ? `Extra ${holidayTheme.discountPercent}% OFF · Save ${formatPrice(savings)}`
+                                : `Save ${formatPrice(savings)}`}
+                            </span>
                           </span>
                         </label>
                       );
@@ -258,7 +366,9 @@ export default function Pricing() {
 
             {/* Dialog header */}
             <h3 className="text-xl font-semibold mb-2">{selectedPackage.devices === 1 ? 'Choose Payment Method' : `Get Pro for ${selectedPackage.devices} devices`}</h3>
-            <p className="text-sm text-[var(--muted)] mb-6">{selectedPackage.devices} {selectedPackage.devices === 1 ? 'key' : 'keys'} · ${selectedPackage.price} USD via Payhip · one-time payment</p>
+            <p className="text-sm text-[var(--muted)] mb-6">
+              {selectedPackage.devices} {selectedPackage.devices === 1 ? 'key' : 'keys'} · {formatPrice(selectedPackage.price)} USD via Payhip · one-time payment
+            </p>
 
             {/* Payment options */}
             <div className="space-y-3">
@@ -270,14 +380,18 @@ export default function Pricing() {
                 className="relative flex items-center gap-4 w-full p-4 rounded-xl border border-[#5C6AC4]/70 bg-[#5C6AC4]/10 ring-1 ring-[#5C6AC4]/20 hover:bg-[#5C6AC4]/15 hover:border-[#7c89db] transition-all group"
               >
                 <span className="absolute -top-2.5 right-3 px-2.5 py-1 rounded-full bg-[#5C6AC4] text-[10px] font-semibold uppercase tracking-wide text-white shadow-lg">
-                  Recommended · Save ${selectedPackage.devices * regularPricePerKey - selectedPackage.price}
+                  Recommended · Save {formatPrice(selectedPackage.devices * regularPricePerKey - selectedPackage.price)}
                 </span>
                 <img src="/payhip-icon.svg" alt="Payhip" className="w-12 h-12 rounded-xl" />
                 <div className="flex-1 text-left">
                   <div className="font-medium group-hover:text-white transition-colors">Payhip</div>
                   <div className="text-sm">
-                    <span className="text-[var(--muted)] line-through mr-2">${selectedPackage.devices * regularPricePerKey}</span>
-                    <span className="font-semibold text-green-400">${selectedPackage.price} USD</span>
+                    <span className="text-[var(--muted)] line-through mr-2">
+                      {holidayTheme.enabled
+                        ? formatPrice(selectedPackage.standardPrice)
+                        : `$${selectedPackage.devices * regularPricePerKey}`}
+                    </span>
+                    <span className="font-semibold text-green-400">{formatPrice(selectedPackage.price)} USD</span>
                     <span className="text-[var(--muted)]"> • International payments</span>
                   </div>
                 </div>

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
+import { HolidayPromoStrip } from '@/components/HolidayEffects';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -20,6 +21,7 @@ export default function Header() {
         scrolled ? 'glass border-b border-[var(--card-border)]' : ''
       }`}
     >
+      <HolidayPromoStrip />
       <div className="max-w-6xl mx-auto px-6 py-4">
         <nav className="flex items-center justify-between">
           {/* Logo */}

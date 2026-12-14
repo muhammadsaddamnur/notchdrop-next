@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { holidayTheme } from '@/config/holidayTheme';
+import { NewYearTransitionCard } from '@/components/HolidayEffects';
 
 const heroTaglines = [
   ['Everything you need.', 'Nothing you don\'t.'],
@@ -30,12 +32,19 @@ export default function Hero() {
   };
 
   return (
-    <section className="min-h-screen flex flex-col items-center justify-center px-6 pt-20">
+    <section
+      className={`min-h-screen flex flex-col items-center justify-center px-6 ${
+        holidayTheme.enabled ? 'pt-28' : 'pt-20'
+      }`}
+    >
+      {/* New Year 2026 -> 2027 Centerpiece */}
+      <div className="opacity-0 animate-fade-in">
+        <NewYearTransitionCard />
+      </div>
+
       {/* Badge */}
-      <div
-        className="mb-8 opacity-0 animate-fade-in"
-      >
-        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-purple-400/20 bg-purple-400/10 text-sm text-purple-100">
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-3 opacity-0 animate-fade-in">
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-purple-400/20 bg-purple-400/10 text-sm text-purple-100">
           <span className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></span>
           <span className="font-medium">New</span>
           <span className="text-purple-300/50">·</span>
@@ -81,9 +90,13 @@ export default function Hero() {
         </a>
         <a
           href="#pricing"
-          className="px-8 py-4 text-lg font-medium border border-[var(--card-border)] rounded-xl hover:bg-[var(--card-bg)] transition-all hover:scale-105"
+          className={`px-8 py-4 text-lg font-medium rounded-xl transition-all hover:scale-105 ${
+            holidayTheme.enabled
+              ? 'border border-amber-400/35 bg-gradient-to-r from-red-500/15 via-amber-500/15 to-emerald-500/15 text-amber-100 hover:border-amber-300/60'
+              : 'border border-[var(--card-border)] hover:bg-[var(--card-bg)]'
+          }`}
         >
-          Get Pro License
+          {holidayTheme.enabled ? `Get Pro · Extra ${holidayTheme.discountPercent}% OFF` : 'Get Pro License'}
         </a>
       </div>
 

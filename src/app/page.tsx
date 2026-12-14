@@ -6,10 +6,12 @@ import Download from '@/components/Download';
 import FAQ from '@/components/FAQ';
 import Feedback from '@/components/Feedback';
 import Footer from '@/components/Footer';
+import { HolidaySnowfall } from '@/components/HolidayEffects';
 
 export default function Home() {
   return (
     <>
+      <HolidaySnowfall />
       <Header />
       <main>
         <Hero />
